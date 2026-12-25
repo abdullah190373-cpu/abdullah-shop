@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abdullah Shop</title>
+<style>
+:root{--ink:#17221d;--green:#146b45;--pale:#eef7f1;--line:#dce7df}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:var(--ink);background:#f7faf8}
+header{background:var(--green);color:white;padding:18px 16px}header .wrap,main{max-width:1000px;margin:auto}
+h1{font-size:25px;margin:0}header p{margin:5px 0 0;opacity:.9}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer}
+nav button{background:#ffffff20;border:1px solid #ffffff55}nav button.active{background:white;color:var(--green)}
+main{padding:18px 14px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+input,textarea,select{width:100%;padding:11px;border:1px solid #cbd9cf;border-radius:9px;font:inherit;background:white}
+label{display:block;font-size:14px;font-weight:650;margin:9px 0 5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.product{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:white}
+.product .pic{height:120px;background:var(--pale);display:grid;place-items:center;font-size:42px}
+.product .info{padding:10px}.product h3{font-size:16px;margin:0 0 6px}.price{font-weight:800;color:var(--green);margin:5px 0}
+.small{font-size:13px;color:#617168}.muted{color:#617168}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.danger{background:#a83232}.secondary{background:#e8f1eb;color:var(--green)}
+footer{text-align:center;padding:20px;color:#617168;font-size:12px}
+.notice{background:#fff8df;border:1px solid #f0df9f;padding:12px;border-radius:10px;font-size:13px;line-height:1.5}
+@media(min-width:700px){.product .pic{height:155px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🛍️ Abdullah Shop</h1><p>আপনার পছন্দের পণ্য, সহজেই অর্ডার করুন</p>
+<nav><button class="active" data-tab="shop">শপ</button><button data-tab="cart">কার্ট <span id="cartCount">0</span></button><button data-tab="admin">অ্যাডমিন</button></nav>
+</div></header>
+<main>
+<section id="shop" class="tab">
+<div class="panel"><div class="row"><input id="search" placeholder="পণ্যের নাম লিখে খুঁজুন…"><select id="category"><option value="">সব ক্যাটাগরি</option><option>পোশাক</option><option>ইলেকট্রনিক্স</option><option>ঘর ও生活</option><option>অন্যান্য</option></select></div></div>
+<div id="products" class="grid"></div>
+</section>
+<section id="cart" class="tab hidden">
+<div class="panel"><h2>আপনার কার্ট</h2><div id="cartItems"></div><h3 id="total"></h3></div>
+<div class="panel"><h2>অর্ডার সম্পন্ন করুন</h2>
+<label>আপনার নাম</label><input id="customerName" placeholder="পুরো নাম">
+<label>মোবাইল নম্বর</label><input id="customerPhone" inputmode="tel" placeholder="01XXXXXXXXX">
+<label>সম্পূর্ণ ঠিকানা</label><textarea id="customerAddress" rows="3" placeholder="বাড়ি, এলাকা, জেলা"></textarea>
+<button id="placeOrder">অর্ডার নিশ্চিত করুন</button><p id="orderMsg" class="small"></p>
+</div></section>
+<section id="admin" class="tab hidden">
+<div class="notice"><b>ডেমো অ্যাডমিন:</b> এই প্যানেলটি শুধু এই ব্রাউজার/ডিভাইসে ডেটা সংরক্ষণ করে। এটি পাসওয়ার্ড-সুরক্ষিত অনলাইন অ্যাডমিন নয়; লাইভ করার আগে নিরাপদ লগইন ও অনলাইন ডেটাবেস লাগবে।</div>
+<div class="panel"><h2>পণ্য যোগ করুন</h2><input id="pName" placeholder="পণ্যের নাম"><div class="row"><input id="pPrice" type="number" min="0" placeholder="দাম (৳)"><input id="pStock" type="number" min="0" placeholder="স্টক"></div><div class="row"><select id="pCategory"><option>অন্যান্য</option><option>পোশাক</option><option>ইলেকট্রনিক্স</option><option>ঘর ও生活</option></select><input id="pEmoji" placeholder="ছবির বদলে ইমোজি (যেমন 👕)" maxlength="4"></div><button id="addProduct">পণ্য যোগ করুন</button><p class="small">এ পর্যায়ে পণ্যের ছবি হিসেবে ইমোজি ব্যবহার করা হয়েছে।</p></div>
+<div class="panel"><h2>পণ্য তালিকা</h2><div id="adminProducts"></div></div>
+<div class="panel"><h2>অর্ডারসমূহ</h2><div id="orders"></div></div>
+<div class="panel"><button class="secondary" id="export">ডেটা ব্যাকআপ ডাউনলোড</button> <button class="danger" id="reset">ডেমো ডেটা রিসেট</button></div>
+</section>
+</main><footer>Abdullah Shop • প্রাথমিক ডেমো</footer>
+<script>
+const starter=[
+{id:1,name:"কটন টি-শার্ট",price:450,stock:12,category:"পোশাক",emoji:"👕"},
+{id:2,name:"ওয়্যারলেস ইয়ারবাড",price:850,stock:8,category:"ইলেকট্রনিক্স",emoji:"🎧"},
+{id:3,name:"পানির বোতল",price:250,stock:20,category:"ঘর ও生活",emoji:"🥤"}
+];
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem("as_"+k))??d}catch{return d}};
+let products=get("products",starter),cart=get("cart",[]),orders=get("orders",[]);
+const save=()=>{localStorage.setItem("as_products",JSON.stringify(products));localStorage.setItem("as_cart",JSON.stringify(cart));localStorage.setItem("as_orders",JSON.stringify(orders));};
+const money=n=>"৳"+Number(n).toLocaleString("bn-BD");
+function render(){
+ document.getElementById("cartCount").textContent=cart.reduce((a,c)=>a+c.qty,0);
+ const q=document.getElementById("search").value.toLowerCase(),cat=document.getElementById("category").value;
+ document.getElementById("products").innerHTML=products.filter(p=>(p.name.toLowerCase().includes(q))&&(!cat||p.category===cat)).map(p=>`<article class="product"><div class="pic">${p.emoji||"📦"}</div><div class="info"><h3>${esc(p.name)}</h3><div class="small">${esc(p.category)} • স্টক: ${p.stock}</div><div class="price">${money(p.price)}</div><button ${p.stock<1?"disabled":""} onclick="addCart(${p.id})">কার্টে নিন</button></div></article>`).join("")||"<p>কোনো পণ্য পাওয়া যায়নি।</p>";
+ document.getElementById("cartItems").innerHTML=cart.map(c=>{let p=products.find(x=>x.id===c.id);return p?`<div class="row"><span>${esc(p.name)} × ${c.qty}</span><b>${money(p.price*c.qty)}</b><button class="secondary" onclick="removeCart(${p.id})">বাদ দিন</button></div>`:""}).join("")||"<p class='muted'>কার্ট খালি।</p>";
+ document.getElementById("total").textContent="মোট: "+money(cart.reduce((s,c)=>s+(products.find(p=>p.id===c.id)?.price||0)*c.qty,0));
+ document.getElementById("adminProducts").innerHTML=products.map(p=>`<div class="row"><span>${esc(p.emoji)} ${esc(p.name)} — ${money(p.price)} — স্টক ${p.stock}</span><button class="danger" onclick="delProduct(${p.id})">মুছুন</button></div>`).join("")||"পণ্য নেই";
+ document.getElementById("orders").innerHTML=orders.map(o=>`<div class="panel"><b>অর্ডার #${o.id}</b> — ${esc(o.name)}<br><span class="small">${esc(o.phone)} · ${esc(o.address)}</span><p>${o.items.map(i=>esc(i.name)+" × "+i.qty).join(", ")} | ${money(o.total)}</p><b>অবস্থা: ${esc(o.status)}</b><div class="actions"><button onclick="statusOrder(${o.id},'গৃহীত')">গ্রহণ</button><button class="danger" onclick="statusOrder(${o.id},'বাতিল')">বাতিল</button></div></div>`).join("")||"<p>এখনো অর্ডার আসেনি।</p>";
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+window.addCart=id=>{let p=products.find(x=>x.id===id);if(!p||p.stock<1)return;let c=cart.find(x=>x.id===id);if(c)c.qty++;else cart.push({id,qty:1});save();render();};
+window.removeCart=id=>{cart=cart.filter(x=>x.id!==id);save();render();};
+window.delProduct=id=>{if(confirm("পণ্যটি মুছবেন?")){products=products.filter(p=>p.id!==id);cart=cart.filter(c=>c.id!==id);save();render();}};
+window.statusOrder=(id,status)=>{let o=orders.find(x=>x.id===id);if(o)o.status=status;save();render();};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));});
+document.getElementById("search").oninput=render;document.getElementById("category").onchange=render;
+document.getElementById("addProduct").onclick=()=>{let name=pName.value.trim(),price=+pPrice.value,stock=+pStock.value;if(!name||price<=0||stock<0){alert("নাম, সঠিক দাম ও স্টক দিন।");return;}products.push({id:Date.now(),name,price,stock,category:pCategory.value,emoji:pEmoji.value||"📦"});pName.value=pPrice.value=pStock.value=pEmoji.value="";save();render();alert("পণ্য যোগ হয়েছে।");};
+document.getElementById("placeOrder").onclick=()=>{let name=customerName.value.trim(),phone=customerPhone.value.trim(),address=customerAddress.value.trim();if(!cart.length){orderMsg.textContent="আগে কার্টে পণ্য যোগ করুন।";return;}if(!name||!phone||!address){orderMsg.textContent="নাম, ফোন ও ঠিকানা পূরণ করুন।";return;}for(let c of cart){let p=products.find(x=>x.id===c.id);if(!p||p.stock<c.qty){orderMsg.textContent="একটি পণ্যের স্টক পর্যাপ্ত নেই।";return;}}let items=cart.map(c=>{let p=products.find(x=>x.id===c.id);p.stock-=c.qty;return{name:p.name,qty:c.qty,price:p.price};});let total=items.reduce((s,i)=>s+i.price*i.qty,0);orders.unshift({id:Date.now(),name,phone,address,items,total,status:"নতুন"});cart=[];save();render();orderMsg.textContent="ডেমো অর্ডার তৈরি হয়েছে। ধন্যবাদ!";customerName.value=customerPhone.value=customerAddress.value="";};
+document.getElementById("export").onclick=()=>{let blob=new Blob([JSON.stringify({products,orders},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="abdullah-shop-backup.json";a.click();URL.revokeObjectURL(a.href);};
+document.getElementById("reset").onclick=()=>{if(confirm("সব ডেমো ডেটা মুছে নমুনা পণ্য ফিরিয়ে আনবেন?")){products=starter;cart=[];orders=[];save();render();}};
+save();render();
+</script></body></html>
